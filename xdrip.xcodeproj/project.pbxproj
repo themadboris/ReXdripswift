@@ -4589,14 +4589,14 @@
 				F8AC425721ADEBD60078C348 /* Frameworks */,
 				F8AC425821ADEBD60078C348 /* Resources */,
 				F870D3DE25126A49008967B0 /* Embed Foundation Extensions */,
-				470B61A2270C448200561E56 /* Embed Watch Content */,
+				
 				470824D4297484B500C52317 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				4716A4FD2B406C3F00419052 /* PBXTargetDependency */,
-				47DE41B12B864EE50041DA19 /* PBXTargetDependency */,
+				
 				47CD641F2BE9506C002BDA68 /* PBXTargetDependency */,
 			);
 			name = xdrip;
