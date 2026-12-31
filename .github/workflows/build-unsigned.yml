@@ -1,0 +1,37 @@
+name: Build unsigned xDrip4iOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: fixCNaidex
+          submodules: recursive
+          persist-credentials: false
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+      - name: Build unsigned app
+        shell: bash
+        run: |
+          set -euo pipefail
+          project=$(find . -name '*.xcodeproj' -not -path '*/Pods/*' -not -path '*/.git/*' | grep -i 'xdrip' | head -n 1)
+          xcodebuild -list -project "$project"
+          xcodebuild -project "$project" -scheme xDrip             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS'             -derivedDataPath "$RUNNER_TEMP/xdrip-build"             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""             build
+      - name: Package IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=$(find "$RUNNER_TEMP/xdrip-build/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$app"
+          mkdir -p Payload
+          ditto "$app" "Payload/$(basename "$app")"
+          ditto -c -k --keepParent Payload xDrip-fixCNaidex-unsigned.ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: xDrip-fixCNaidex-unsigned
+          path: xDrip-fixCNaidex-unsigned.ipa
+          if-no-files-found: error
